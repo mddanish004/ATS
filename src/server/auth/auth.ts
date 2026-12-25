@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createNeonAuth } from "@neon/auth/next/server";
-import { getEnv } from "@/lib/env";
+import { getEnv, isProduction } from "@/lib/env";
 
 type AuthInstance = ReturnType<typeof createNeonAuth>;
 
@@ -51,11 +51,12 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     if (result.error) return null;
     const user = result.data?.user;
     if (!user?.id || !user.email) return null;
+    const devAssumed = !isProduction() && getEnv().DEV_ASSUME_EMAIL_VERIFIED;
     return {
       authUserId: user.id,
       email: user.email.toLowerCase(),
       name: user.name ?? "",
-      emailVerified: Boolean(user.emailVerified),
+      emailVerified: Boolean(user.emailVerified) || devAssumed,
     };
   } catch (err) {
     console.error("[auth] getSession failed", err instanceof Error ? err.message : "unknown");

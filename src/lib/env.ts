@@ -67,6 +67,18 @@ const envSchema = z.object({
   CRON_SECRET: z.string().min(16, "CRON_SECRET must be at least 16 characters"),
 
   SEED_PASSWORD: emptyToUndefined,
+
+  // Development-only: treat signed-in users as email-verified when shared Neon Auth
+  // email delivery cannot reach .test addresses. Rejected in production.
+  DEV_ASSUME_EMAIL_VERIFIED: boolString.default(false),
+}).superRefine((data, ctx) => {
+  if (data.DEV_ASSUME_EMAIL_VERIFIED && (data.VERCEL_ENV === "production" || data.NODE_ENV === "production")) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["DEV_ASSUME_EMAIL_VERIFIED"],
+      message: "DEV_ASSUME_EMAIL_VERIFIED must not be enabled in production",
+    });
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;

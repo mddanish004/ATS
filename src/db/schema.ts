@@ -108,9 +108,9 @@ export type ParsedResumeData = {
     start_date: string | null;
     end_date: string | null;
   }>;
-  certifications: Array<{ name: string; issuer?: string | null; year?: string | null }>;
-  projects: Array<{ name: string; description?: string | null }>;
-  links: Array<{ label?: string; url: string }>;
+  certifications: Array<{ name: string; issuer: string | null; year: string | null }>;
+  projects: Array<{ name: string; description: string | null }>;
+  links: Array<{ label: string | null; url: string }>;
 };
 
 export type DimensionScores = {
