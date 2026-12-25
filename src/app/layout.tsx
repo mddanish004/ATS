@@ -19,9 +19,14 @@ export const viewport: Viewport = {
   ],
 };
 
+const themeInit = `try{var t=localStorage.getItem('ats-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

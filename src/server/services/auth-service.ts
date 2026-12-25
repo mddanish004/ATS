@@ -531,3 +531,90 @@ export async function updateStaffUser(
   });
 }
 
+
+
+export async function listAssignableStaff(staff: StaffContext) {
+  return withOrgTx(staff.organizationId, async (tx) => {
+    return tx
+      .select({
+        id: users.id,
+        fullName: users.fullName,
+        email: users.email,
+        role: users.role,
+      })
+      .from(users)
+      .where(and(eq(users.organizationId, staff.organizationId), eq(users.isActive, true)))
+      .orderBy(asc(users.fullName));
+  });
+}
+
+const weightsSchema = z.object({
+  required_skills: z.number().min(0).max(1),
+  experience: z.number().min(0).max(1),
+  role_relevance: z.number().min(0).max(1),
+  preferred_skills: z.number().min(0).max(1),
+  certifications: z.number().min(0).max(1),
+});
+
+export const updateOrganizationSchema = z.object({
+  name: z.string().trim().min(2).max(255).optional(),
+  website: z.preprocess((v) => (v === "" ? null : v), z.string().trim().url().max(500).nullable().optional()),
+  industry: z.string().trim().max(100).nullable().optional(),
+  companySize: z.string().trim().max(50).nullable().optional(),
+  timezone: z.string().trim().min(1).max(100).optional(),
+  matchingWeights: weightsSchema
+    .refine((w) => Math.abs(w.required_skills + w.experience + w.role_relevance + w.preferred_skills + w.certifications - 1) < 0.001, {
+      message: "Matching weights must total 1.0 (100%)",
+    })
+    .optional(),
+  retentionDays: z.number().int().min(30).max(3650).optional(),
+  followUp: z
+    .object({
+      invitationHours: z.number().int().min(1).max(720),
+      recruiterFollowUpHours: z.number().int().min(1).max(720),
+    })
+    .optional(),
+});
+
+export async function updateOrganization(
+  staff: StaffContext,
+  input: z.infer<typeof updateOrganizationSchema>,
+): Promise<Organization> {
+  return withOrgTx(staff.organizationId, async (tx) => {
+    const [current] = await tx
+      .select()
+      .from(organizations)
+      .where(eq(organizations.id, staff.organizationId))
+      .limit(1);
+    if (!current) throw errors.notFound("Organization");
+    const settings = { ...(current.settings ?? {}) };
+    if (input.matchingWeights) settings.matchingWeights = input.matchingWeights;
+    if (input.retentionDays !== undefined) settings.retentionDays = input.retentionDays;
+    if (input.followUp) settings.followUp = input.followUp;
+
+    const [updated] = await tx
+      .update(organizations)
+      .set({
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.website !== undefined ? { website: input.website } : {}),
+        ...(input.industry !== undefined ? { industry: input.industry } : {}),
+        ...(input.companySize !== undefined ? { companySize: input.companySize } : {}),
+        ...(input.timezone !== undefined ? { timezone: input.timezone } : {}),
+        settings,
+        updatedAt: new Date(),
+      })
+      .where(eq(organizations.id, staff.organizationId))
+      .returning();
+    if (!updated) throw errors.internal("Failed to update organization");
+    await recordAudit(tx, {
+      organizationId: staff.organizationId,
+      userId: staff.userId,
+      action: "organization.updated",
+      entityType: "organization",
+      entityId: staff.organizationId,
+      oldValues: { name: current.name, settings: current.settings },
+      newValues: { name: updated.name, settings: updated.settings },
+    });
+    return updated;
+  });
+}

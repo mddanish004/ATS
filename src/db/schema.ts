@@ -77,6 +77,7 @@ export type OrgSettings = {
   followUp?: { invitationHours?: number; recruiterFollowUpHours?: number };
   emailSender?: { name?: string; email?: string };
   ai?: { provider?: string };
+  seedVersion?: string;
 };
 
 export type CandidateSkill = {
