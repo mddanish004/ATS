@@ -92,3 +92,40 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 }
+
+export type OAuthStatePayload = {
+  orgId: string;
+  userId: string;
+  provider: string;
+  nonce: string;
+  exp: number;
+};
+
+function stateHmac(data: string): string {
+  return crypto
+    .createHmac("sha256", encryptionKey())
+    .update(`oauth-state:${data}`)
+    .digest("base64url");
+}
+
+export function signOAuthState(payload: OAuthStatePayload): string {
+  const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  return `${body}.${stateHmac(body)}`;
+}
+
+export function verifyOAuthState(token: string): OAuthStatePayload | null {
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const expected = stateHmac(body);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as OAuthStatePayload;
+    if (!payload.orgId || !payload.userId || !payload.provider || !payload.nonce) return null;
+    if (typeof payload.exp !== "number" || payload.exp < Date.now()) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}

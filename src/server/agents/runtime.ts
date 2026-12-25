@@ -8,6 +8,7 @@ import { withOrgTx } from "@/server/db";
 export type AgentRunResult<T> = {
   data: T;
   outputSummary: string;
+  outputData?: Record<string, unknown>;
   modelName?: string;
   tokenUsage?: Record<string, number>;
 };
@@ -54,6 +55,7 @@ export async function runLoggedAgent<T>(
           .set({
             status: "completed",
             outputSummary: result.outputSummary.slice(0, 500),
+            outputData: result.outputData ?? null,
             modelName: result.modelName ?? null,
             tokenUsage: result.tokenUsage ?? null,
             latencyMs,

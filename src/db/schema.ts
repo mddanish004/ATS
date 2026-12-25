@@ -682,6 +682,72 @@ export const integrations = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/* Interview intelligence kits and feedback summaries                          */
+/* -------------------------------------------------------------------------- */
+
+export type InterviewQuestion = {
+  question: string;
+  category: "technical" | "behavioral" | "role_specific";
+  what_to_look_for: string;
+};
+
+export type EvaluationRubricArea = {
+  area: string;
+  guidance: string;
+};
+
+export const interviewKits = pgTable(
+  "interview_kits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    interviewId: uuid("interview_id").notNull(),
+    questions: jsonb("questions").$type<InterviewQuestion[]>().notNull().default([]),
+    evaluationRubric: jsonb("evaluation_rubric").$type<EvaluationRubricArea[]>().notNull().default([]),
+    modelVersion: varchar("model_version", { length: 100 }).notNull(),
+    generatedBy: uuid("generated_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("interview_kits_interview_idx").on(t.organizationId, t.interviewId),
+    foreignKey({
+      name: "interview_kits_interview_fk",
+      columns: [t.organizationId, t.interviewId],
+      foreignColumns: [interviews.organizationId, interviews.id],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const interviewSummaries = pgTable(
+  "interview_summaries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    interviewId: uuid("interview_id").notNull(),
+    summary: text("summary").notNull(),
+    strengths: jsonb("strengths").$type<string[]>().notNull().default([]),
+    concerns: jsonb("concerns").$type<string[]>().notNull().default([]),
+    conflictingObservations: jsonb("conflicting_observations").$type<string[]>().notNull().default([]),
+    followUpQuestions: jsonb("follow_up_questions").$type<string[]>().notNull().default([]),
+    modelVersion: varchar("model_version", { length: 100 }).notNull(),
+    generatedAt: timestamp("generated_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("interview_summaries_interview_idx").on(t.organizationId, t.interviewId),
+    foreignKey({
+      name: "interview_summaries_interview_fk",
+      columns: [t.organizationId, t.interviewId],
+      foreignColumns: [interviews.organizationId, interviews.id],
+    }).onDelete("cascade"),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
 /* 11.17 – 11.24 execution, approvals, audit, copilot                          */
 /* -------------------------------------------------------------------------- */
 
@@ -782,6 +848,7 @@ export const agentExecutions = pgTable(
     userId: uuid("user_id"),
     inputSummary: text("input_summary"),
     outputSummary: text("output_summary"),
+    outputData: jsonb("output_data").$type<Record<string, unknown>>(),
     status: varchar("status", { length: 30 }).notNull().default("running"),
     modelName: varchar("model_name", { length: 100 }),
     tokenUsage: jsonb("token_usage").$type<Record<string, number>>(),

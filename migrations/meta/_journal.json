@@ -29,6 +29,27 @@
       "when": 1798206300000,
       "tag": "0003_org_membership_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798207329436,
+      "tag": "0004_interview_intelligence",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798207335000,
+      "tag": "0005_interview_tables_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798207340000,
+      "tag": "0006_agent_output_data",
+      "breakpoints": true
     }
   ]
 }
