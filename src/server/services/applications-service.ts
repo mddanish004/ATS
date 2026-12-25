@@ -618,3 +618,56 @@ export async function getStaffByAuthEmail(tx: Tx, organizationId: string, email:
     .limit(1);
   return row ?? null;
 }
+
+
+export const applicationUpdateSchema = z
+  .object({
+    resumeDocumentId: z.string().uuid().nullable().optional(),
+    source: z.string().trim().max(100).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, { message: "Nothing to update" });
+
+export async function updateApplication(
+  staff: StaffContext,
+  applicationId: string,
+  input: z.infer<typeof applicationUpdateSchema>,
+): Promise<Application> {
+  assertCan(staff.role, "manage_applications");
+  return withOrgTx(staff.organizationId, async (tx) => {
+    const { application } = await getScopedApplication(tx, staff, applicationId);
+    if (input.resumeDocumentId) {
+      const [doc] = await tx
+        .select({ id: resumeDocuments.id })
+        .from(resumeDocuments)
+        .where(
+          and(
+            eq(resumeDocuments.organizationId, staff.organizationId),
+            eq(resumeDocuments.id, input.resumeDocumentId),
+            eq(resumeDocuments.candidateId, application.candidateId),
+          ),
+        )
+        .limit(1);
+      if (!doc) throw errors.notFound("Resume document");
+    }
+    const [updated] = await tx
+      .update(applications)
+      .set({
+        ...(input.resumeDocumentId !== undefined ? { resumeDocumentId: input.resumeDocumentId } : {}),
+        ...(input.source !== undefined ? { source: input.source } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(applications.id, application.id))
+      .returning();
+    if (!updated) throw errors.internal("Failed to update application");
+    await recordAudit(tx, {
+      organizationId: staff.organizationId,
+      userId: staff.userId,
+      action: AUDIT.jobUpdated,
+      entityType: "application",
+      entityId: application.id,
+      oldValues: { resumeDocumentId: application.resumeDocumentId, source: application.source },
+      newValues: { resumeDocumentId: updated.resumeDocumentId, source: updated.source },
+    });
+    return updated;
+  });
+}

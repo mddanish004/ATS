@@ -266,6 +266,22 @@ export async function decideApproval(
   }
 
   const result = await executeApprovedAction(staff.organizationId, approvalId, staff.userId);
+  if (approval.workflowId) {
+    const workflowId = approval.workflowId;
+    // No workflow hook was waiting (e.g., seeded or recovered approval): reconcile workflow state.
+    await withOrgTx(staff.organizationId, async (tx) => {
+      await tx
+        .update(workflows)
+        .set({
+          status: "completed",
+          currentStep: "completed",
+          completedAt: new Date(),
+          updatedAt: new Date(),
+          outputPayload: { approvalId, executed: true },
+        })
+        .where(and(eq(workflows.organizationId, staff.organizationId), eq(workflows.id, workflowId), inArray(workflows.status, ["waiting_approval", "running", "pending"])));
+    }).catch(() => undefined);
+  }
   return { approval: result.approval, executed: true, executionResult: result.executionResult };
 }
 

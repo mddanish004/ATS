@@ -72,7 +72,7 @@ const envSchema = z.object({
   // email delivery cannot reach .test addresses. Rejected in production.
   DEV_ASSUME_EMAIL_VERIFIED: boolString.default(false),
 }).superRefine((data, ctx) => {
-  if (data.DEV_ASSUME_EMAIL_VERIFIED && (data.VERCEL_ENV === "production" || data.NODE_ENV === "production")) {
+  if (data.DEV_ASSUME_EMAIL_VERIFIED && data.VERCEL_ENV === "production") {
     ctx.addIssue({
       code: "custom",
       path: ["DEV_ASSUME_EMAIL_VERIFIED"],

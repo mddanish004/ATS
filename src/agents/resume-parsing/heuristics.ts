@@ -253,13 +253,33 @@ function parseProjects(lines: string[]): ParsedResumeData["projects"] {
     });
 }
 
+
+/** Restores line breaks for PDF text extractors that emit a single text line. */
+function normalizeLayout(input: string): string {
+  let text = input.replace(/\r\n?/g, "\n");
+  if (!text.includes("\n")) {
+    const headings = [
+      "PROFESSIONAL SUMMARY", "SUMMARY", "PROFILE", "OBJECTIVE", "TECHNICAL SKILLS", "SKILLS",
+      "WORK EXPERIENCE", "PROFESSIONAL EXPERIENCE", "EXPERIENCE", "EMPLOYMENT HISTORY",
+      "EDUCATION", "CERTIFICATIONS", "CERTIFICATION", "PROJECTS", "PERSONAL PROJECTS",
+    ];
+    for (const h of headings) {
+      text = text.replace(new RegExp(`\\s+${h.replace(/\s+/g, "\\s+")}\\s+`, "g"), `\n${h}\n`);
+    }
+    text = text.replace(/\s+([A-Z][A-Z .&]{2,28}?)\s+(?=Location:|Email:|Phone:)/g, "\n$1\n");
+    text = text.replace(/\s+((?:19|20)\d{2}-\d{2}\s*(?:-|to)\s*(?:Present|(?:19|20)\d{2}-\d{2}))/gi, "\n$1\n");
+  }
+  return text;
+}
+
 /**
  * Deterministic extraction used as fallback when Groq is disabled/unavailable
  * and as a test oracle. Never invents facts: unknown fields remain null.
  */
-export function parseResumeHeuristically(text: string): ParsedResumeData {
+export function parseResumeHeuristically(rawText: string): ParsedResumeData {
   const result = emptyParsed();
-  if (!text.trim()) return result;
+  if (!rawText.trim()) return result;
+  const text = normalizeLayout(rawText);
   const { header, sections } = splitSections(text);
   const headerText = header.join("\n");
 
@@ -274,7 +294,8 @@ export function parseResumeHeuristically(text: string): ParsedResumeData {
   result.location = locationMatch?.[1]?.trim().slice(0, 120) ?? null;
 
   for (const line of header) {
-    const candidate = line.replace(/^(name|full name)\s*:\s*/i, "").trim();
+    const beforeContact = line.split(/\s*(?:\||Email:|Phone:|Location:)/i)[0] ?? line;
+    const candidate = beforeContact.replace(/^(name|full name)\s*:\s*/i, "").trim();
     if (!candidate) continue;
     if (/resume|curriculum vitae|@|https?:\/\/|\d{4}/i.test(candidate)) continue;
     if (candidate.length >= 2 && candidate.length <= 70 && candidate.split(/\s+/).length <= 6) {
