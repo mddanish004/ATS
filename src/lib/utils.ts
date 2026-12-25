@@ -212,3 +212,12 @@ export async function apiRequest<T = unknown>(
   }
   return (json && typeof json === "object" && "data" in json ? (json.data as T) : (json as T));
 }
+
+/** Wrapper for current time, kept out of component bodies for React Compiler purity checks. */
+export function currentTimeMs(): number {
+  return Date.now();
+}
+
+export function setActiveOrgCookie(orgId: string): void {
+  document.cookie = `active_org=${encodeURIComponent(orgId)}; path=/; max-age=31536000; SameSite=Lax`;
+}

@@ -144,7 +144,7 @@ export async function runInterviewQuestionsAgent(input: {
     return { interview, job, candidate, match, doc };
   });
 
-  const { interview, job, candidate, match, doc } = loaded;
+  const { job, candidate, match, doc } = loaded;
   const fallback = deterministicKit(job);
   const candidateSkills = candidate.skills.map((s) => s.name).slice(0, 12);
 

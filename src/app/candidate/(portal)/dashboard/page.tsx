@@ -5,7 +5,7 @@ import { Badge, ButtonLink, Card, CardContent, CardHeader, CardTitle, EmptyState
 import { getSessionUser } from "@/server/auth/auth";
 import { requireCandidate } from "@/server/auth/guards";
 import { getCandidatePortalOverview } from "@/server/services/portal-service";
-import { formatDate, formatDateTime, stageBadgeClass, stageLabel, statusBadgeClass } from "@/lib/utils";
+import { currentTimeMs, formatDate, formatDateTime, stageBadgeClass, stageLabel, statusBadgeClass } from "@/lib/utils";
 
 export const metadata = { title: "Candidate dashboard" };
 
@@ -15,7 +15,7 @@ export default async function CandidateDashboardPage() {
   const ctx = await requireCandidate();
   const overview = await getCandidatePortalOverview(ctx.session);
   const activeApps = overview.applications.filter((a) => a.status === "active").length;
-  const upcoming = overview.upcomingInterviews.filter((i) => new Date(i.scheduledStart).getTime() > Date.now());
+  const upcoming = overview.upcomingInterviews.filter((i) => new Date(i.scheduledStart).getTime() > currentTimeMs());
 
   return (
     <>

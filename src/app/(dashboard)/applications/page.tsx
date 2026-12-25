@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GitBranch, LayoutGrid, List, Search } from "lucide-react";
 import { PipelineBoard, type PipelineItem } from "@/components/pipeline-board";
-import { Badge, ButtonLink, EmptyState, PageHeader, TableWrap, Td, Th } from "@/components/ui";
+import { Badge, EmptyState, PageHeader, TableWrap, Td, Th } from "@/components/ui";
 import { requireStaffPage } from "@/server/auth/page-guards";
 import { can } from "@/server/auth/permissions";
 import {

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createNeonAuth } from "@neon/auth/next/server";
+import { unstable_rethrow } from "next/navigation";
 import { getEnv, isProduction } from "@/lib/env";
 
 type AuthInstance = ReturnType<typeof createNeonAuth>;
@@ -59,6 +60,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       emailVerified: Boolean(user.emailVerified) || devAssumed,
     };
   } catch (err) {
+    unstable_rethrow(err);
     console.error("[auth] getSession failed", err instanceof Error ? err.message : "unknown");
     return null;
   }

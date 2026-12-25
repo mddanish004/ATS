@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "../src/db/schema";
@@ -557,7 +557,6 @@ async function main() {
     }
     const adminId = userIds.get("admin@acme.test")!;
     const recruiterId = userIds.get("recruiter@acme.test")!;
-    const recruiter2Id = userIds.get("recruiter2@acme.test")!;
 
     /* ------------------------------- Candidates ---------------------------- */
     const candidateIds: string[] = [];

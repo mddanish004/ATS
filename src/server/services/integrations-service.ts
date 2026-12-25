@@ -9,7 +9,7 @@ import { errors } from "@/lib/errors";
 import type { SessionUser } from "@/server/auth/auth";
 import type { StaffContext } from "@/server/auth/guards";
 import { assertCan } from "@/server/auth/permissions";
-import { isUniqueViolation, withContextTx, withOrgTx } from "@/server/db";
+import { isUniqueViolation, withOrgTx } from "@/server/db";
 import { recordAudit, AUDIT } from "@/server/services/audit";
 
 export const GOOGLE_PROVIDERS = ["gmail", "google_calendar", "google_drive"] as const;
@@ -379,4 +379,3 @@ export async function getDecryptedIntegrationCredentials(orgId: string, provider
   });
 }
 
-export { withContextTx };

@@ -30,7 +30,7 @@ export function ScheduleInterviewForm({
   interviewers: Array<{ id: string; fullName: string; role: string }>;
 }) {
   const router = useRouter();
-  const tz = useMemo(browserTimezone, []);
+  const tz = useMemo(() => browserTimezone(), []);
   const defaultStart = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + 1);

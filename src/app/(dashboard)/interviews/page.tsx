@@ -4,14 +4,14 @@ import { Badge, ButtonLink, EmptyState, PageHeader, TableWrap, Td, Th } from "@/
 import { requireStaffPage } from "@/server/auth/page-guards";
 import { can } from "@/server/auth/permissions";
 import { listInterviews } from "@/server/services/interview-service";
-import { formatDateTime, stageLabel, statusBadgeClass } from "@/lib/utils";
+import { currentTimeMs, formatDateTime, stageLabel, statusBadgeClass } from "@/lib/utils";
 
 export const metadata = { title: "Interviews" };
 
 export default async function InterviewsPage() {
   const staff = await requireStaffPage("view_candidates");
   const result = await listInterviews(staff, { page: 1, pageSize: 100 });
-  const now = Date.now();
+  const now = currentTimeMs();
   const upcoming = result.items.filter((i) => new Date(i.scheduledStart).getTime() >= now && i.status !== "cancelled");
   const past = result.items.filter((i) => new Date(i.scheduledStart).getTime() < now || i.status === "cancelled");
   const canSchedule = can(staff.role, "schedule_interviews");

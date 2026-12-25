@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Bot, Check, MessageSquarePlus, Send, X } from "lucide-react";
-import { Alert, Badge, Button, Card, CardContent, Textarea } from "@/components/ui";
+import { Alert, Badge, Button, Card, Textarea } from "@/components/ui";
 import { apiRequest, formatDateTime, statusBadgeClass } from "@/lib/utils";
 
 type ConversationRow = { id: string; title: string; updatedAt: string };
@@ -35,7 +34,6 @@ export function CopilotChat({
   canDecide: boolean;
   suggestedPrompts: string[];
 }) {
-  const router = useRouter();
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId);
   const [conversationList, setConversationList] = useState(conversations);
   const [messages, setMessages] = useState<MessageRow[]>(initialMessages);
@@ -186,8 +184,9 @@ export function CopilotChat({
         ),
       );
       setStatusText(null);
-      // Refresh server-rendered conversation sidebar/list without discarding local state.
-      router.refresh();
+      setConversationList((prev) =>
+        prev.map((c) => (c.id === cid ? { ...c, updatedAt: new Date().toISOString() } : c)),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to send message");
       setMessages((prev) => prev.filter((m) => m.id !== tempAssistant.id));
@@ -222,6 +221,21 @@ export function CopilotChat({
                 ? "Approved and executed."
                 : `Approved (${res.approval.status}).`,
       }));
+      setMessages((prev) =>
+        prev.map((m) => {
+          const meta = m.metadata as { approvals?: ApprovalCard[] };
+          if (!Array.isArray(meta.approvals)) return m;
+          return {
+            ...m,
+            metadata: {
+              ...meta,
+              approvals: meta.approvals.map((ap) =>
+                ap.approvalId === approvalId ? { ...ap, status: res.approval.status } : ap,
+              ),
+            },
+          };
+        }),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to decide approval");
     } finally {

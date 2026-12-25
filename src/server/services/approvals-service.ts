@@ -15,12 +15,10 @@ import {
   interviews,
   jobs,
   organizations,
-  outboxEvents,
   resumeDocuments,
   users,
   workflows,
   type ApprovalRequest,
-  type StaffRole,
   type Stage,
 } from "@/db/schema";
 import { approvalHookToken } from "@/lib/approval-token";
@@ -468,7 +466,7 @@ export async function executeApprovedAction(
             .limit(1);
           if (!job) throw errors.notFound("Job");
           // Approved AI edits may update content/requirements but never publish.
-          const [updated] = await tx
+          await tx
             .update(jobs)
             .set({
               ...(update.description !== undefined ? { description: update.description } : {}),

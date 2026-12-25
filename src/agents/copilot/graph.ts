@@ -327,8 +327,7 @@ function formatResponse(state: CopilotGraphState): string {
   }
 
   const lines: string[] = [];
-  results.forEach((result, idx) => {
-    const plan = state.plan[idx];
+  results.forEach((result) => {
     if (!result.ok) {
       lines.push(`I couldn't complete ${result.tool}: ${result.error ?? "tool failed"}.`);
       return;
@@ -494,13 +493,13 @@ async function composeResponse(state: CopilotGraphState): Promise<string> {
 
 export function createCopilotGraph(checkpointer?: unknown) {
   const graph = new StateGraph(CopilotStateAnnotation)
-    .addNode("understand", async (state: CopilotGraphState) => ({
+    .addNode("classify", async (state: CopilotGraphState) => ({
       intent: classifyIntent(state.userMessage, state.context, state.memory),
     }))
-    .addNode("plan", async (state: CopilotGraphState) => ({
+    .addNode("plan_tools", async (state: CopilotGraphState) => ({
       plan: buildPlan(state),
     }))
-    .addNode("execute", async (state: CopilotGraphState, config?: Config) => {
+    .addNode("execute_tools", async (state: CopilotGraphState, config?: Config) => {
       const toolContext = config?.configurable?.toolContext;
       if (!toolContext) return { toolResults: [], updatedMemory: state.memory, approvals: [] };
       const plan = state.plan.slice(0, 8);
@@ -512,14 +511,14 @@ export function createCopilotGraph(checkpointer?: unknown) {
       const { updatedMemory, approvals } = updateMemory(state.memory, plan, results);
       return { toolResults: results, updatedMemory, approvals };
     })
-    .addNode("respond", async (state: CopilotGraphState) => ({
+    .addNode("compose", async (state: CopilotGraphState) => ({
       response: await composeResponse(state),
     }))
-    .addEdge(START, "understand")
-    .addEdge("understand", "plan")
-    .addEdge("plan", "execute")
-    .addEdge("execute", "respond")
-    .addEdge("respond", END);
+    .addEdge(START, "classify")
+    .addEdge("classify", "plan_tools")
+    .addEdge("plan_tools", "execute_tools")
+    .addEdge("execute_tools", "compose")
+    .addEdge("compose", END);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return graph.compile({ checkpointer: checkpointer as any });

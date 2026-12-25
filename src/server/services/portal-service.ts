@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   applications,
   candidates,
@@ -248,4 +248,3 @@ export async function getCandidatesForIds(session: SessionUser) {
   return profiles.map((p) => p.id);
 }
 
-export { inArray };

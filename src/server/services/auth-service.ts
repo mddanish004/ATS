@@ -1,5 +1,7 @@
 import "server-only";
 
+import crypto from "node:crypto";
+
 import { and, asc, count, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -16,7 +18,6 @@ import { errors } from "@/lib/errors";
 import type { SessionUser } from "@/server/auth/auth";
 import type { StaffContext } from "@/server/auth/guards";
 import {
-  isUniqueViolation,
   setTxOrgId,
   withContextTx,
   withOrgTx,
@@ -67,7 +68,9 @@ export async function createOrganization(
 ): Promise<{ organization: Organization; membership: User }> {
   if (!session.emailVerified) throw errors.emailNotVerified();
 
-  return withContextTx({ authUserId: session.authUserId }, async (tx) => {
+  // publicRead lets the slug lookup and INSERT ... RETURNING see organizations under RLS;
+  // tenant context is then set to the freshly generated organization id for the membership insert.
+  return withContextTx({ authUserId: session.authUserId, publicRead: true }, async (tx) => {
     let slug = input.slug;
     if (slug) {
       const [taken] = await tx
@@ -80,9 +83,12 @@ export async function createOrganization(
       slug = await uniqueOrgSlug(tx, input.name);
     }
 
+    const newOrgId = crypto.randomUUID();
+    await setTxOrgId(tx, newOrgId);
     const [organization] = await tx
       .insert(organizations)
       .values({
+        id: newOrgId,
         name: input.name,
         slug,
         website: input.website || null,
@@ -92,10 +98,6 @@ export async function createOrganization(
       })
       .returning();
     if (!organization) throw errors.internal("Failed to create organization");
-
-    // organizations_insert RLS policy allows creation by a verified auth user; now
-    // switch tenant context to the new organization to create the admin membership.
-    await setTxOrgId(tx, organization.id);
 
     const [membership] = await tx
       .insert(users)

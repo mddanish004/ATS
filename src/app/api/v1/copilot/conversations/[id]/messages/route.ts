@@ -1,4 +1,4 @@
-import { apiRoute, jsonError, jsonOk, parseJson, assertSameOrigin, clientIp } from "@/server/http";
+import { jsonError, jsonOk, parseJson, assertSameOrigin, clientIp } from "@/server/http";
 import { requireStaff } from "@/server/auth/guards";
 import { sendCopilotMessage, sendMessageSchema } from "@/server/services/copilot-service";
 

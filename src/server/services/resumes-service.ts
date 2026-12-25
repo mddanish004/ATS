@@ -315,6 +315,17 @@ export async function completeResumeUpload(ctx: AccessContext, documentId: strin
 
 export async function listResumesForStaff(staff: StaffContext, candidateId: string) {
   return withOrgTx(staff.organizationId, async (tx) => {
+    const [candidate] = await tx
+      .select({ id: candidates.id })
+      .from(candidates)
+      .where(
+        and(
+          eq(candidates.organizationId, staff.organizationId),
+          eq(candidates.id, candidateId),
+        ),
+      )
+      .limit(1);
+    if (!candidate) throw errors.notFound("Candidate");
     if (staff.role === "hiring_manager") {
       const visible = await tx
         .select({ id: jobs.id })

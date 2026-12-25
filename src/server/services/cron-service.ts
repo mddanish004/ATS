@@ -1,10 +1,9 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, lt, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import {
   applications,
   approvalRequests,
-  communications,
   interviews,
   jobs,
   organizations,
@@ -318,8 +317,6 @@ export async function runDailyMaintenance(): Promise<DailyMaintenanceSummary> {
     });
   }
 
-  void isNull;
-  void ne;
 
   return {
     outboxDispatched,

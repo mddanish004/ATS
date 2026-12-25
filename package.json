@@ -19,7 +19,8 @@
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
     "db:reset": "tsx --env-file=.env.local scripts/reset-dev-db.ts",
     "verify:rls": "tsx --env-file=.env.local scripts/verify-rls.ts",
-    "keys:generate": "tsx --env-file=.env.local scripts/generate-keys.ts"
+    "keys:generate": "tsx --env-file=.env.local scripts/generate-keys.ts",
+    "db:setup-langgraph": "tsx --env-file=.env.local scripts/setup-langgraph.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1197.0",

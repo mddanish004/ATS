@@ -1,5 +1,4 @@
 import { after } from "next/server";
-import { z } from "zod";
 import { apiRoute, jsonOk } from "@/server/http";
 import { requireCandidate } from "@/server/auth/guards";
 import { withdrawApplicationForCandidate } from "@/server/services/applications-service";
@@ -14,7 +13,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     after(async () => {
       await dispatchOutbox().catch(() => undefined);
     });
-    void z;
     return jsonOk(application, { requestId });
   });
 }

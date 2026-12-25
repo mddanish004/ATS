@@ -1,17 +1,16 @@
 import "server-only";
 
-import { and, asc, desc, eq, gte, ilike, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import {
   applications,
-  auditLogs,
+  applicationStageHistory,
   candidateEducation,
   candidateExperiences,
   candidateJobMatches,
   candidateSkills,
   candidates,
   communications,
-  interviewFeedback,
   interviews,
   jobs,
   resumeDocuments,
@@ -326,20 +325,16 @@ export async function getCandidateDetails(staff: StaffContext, candidateId: stri
     const stageHistory =
       appIds.length > 0
         ? await tx
-            .select({
-              id: sql<string>`h.id::text`,
-              applicationId: sql<string>`h.application_id::text`,
-              previousStage: sql<string | null>`h.previous_stage`,
-              newStage: sql<string>`h.new_stage`,
-              reason: sql<string | null>`h.reason`,
-              changeSource: sql<string>`h.change_source`,
-              createdAt: sql<string>`h.created_at::text`,
-            })
-            .from(sql`application_stage_history h`)
-            .where(sql`h.organization_id = ${staff.organizationId}`)
-            .orderBy(sql`h.created_at desc`)
+            .select()
+            .from(applicationStageHistory)
+            .where(
+              and(
+                eq(applicationStageHistory.organizationId, staff.organizationId),
+                inArray(applicationStageHistory.applicationId, appIds),
+              ),
+            )
+            .orderBy(desc(applicationStageHistory.createdAt))
             .limit(100)
-            .then((rows) => rows.filter((r) => appIds.includes(r.applicationId)))
         : [];
 
     return {
@@ -403,7 +398,7 @@ export async function getCandidateTimeline(staff: StaffContext, candidateId: str
       type: "stage_changed",
       title: `Stage moved to ${h.newStage.replace(/_/g, " ")}`,
       description: `${h.previousStage ? `from ${h.previousStage.replace(/_/g, " ")}` : "initial stage"}${h.reason ? ` · ${h.reason}` : ""} (${h.changeSource})`,
-      timestamp: h.createdAt,
+      timestamp: new Date(h.createdAt).toISOString(),
       applicationId: h.applicationId,
     });
   }
@@ -642,4 +637,3 @@ export async function getCandidateForAgent(staff: StaffContext, candidateId: str
   return withOrgTx(staff.organizationId, async (tx) => assertCandidateVisible(tx, staff, candidateId));
 }
 
-export { withContextTx, isNull };

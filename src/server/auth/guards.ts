@@ -11,7 +11,7 @@ import {
   type StaffRole,
 } from "@/db/schema";
 import { errors } from "@/lib/errors";
-import { getAuth, getSessionUser, type SessionUser } from "@/server/auth/auth";
+import { getSessionUser, type SessionUser } from "@/server/auth/auth";
 import { assertCan, type Permission } from "@/server/auth/permissions";
 import { withContextTx, withOrgTx } from "@/server/db";
 

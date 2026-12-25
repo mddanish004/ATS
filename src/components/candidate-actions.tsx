@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Bot, Download, Loader2, RefreshCw } from "lucide-react";
 import { Button, Select } from "@/components/ui";
 import { apiRequest, stageLabel } from "@/lib/utils";
@@ -74,7 +74,6 @@ export function CandidateStageMover({
 }: {
   applications: Array<{ id: string; jobTitle: string; currentStage: string; status: string }>;
 }) {
-  const router = useRouter();
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +88,7 @@ export function CandidateStageMover({
         method: "POST",
         body: { newStage, reason: "Stage updated from candidate profile" },
       });
-      router.refresh();
+      window.location.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to move stage");
     } finally {

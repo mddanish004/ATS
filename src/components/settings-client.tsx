@@ -66,6 +66,7 @@ export function SettingsClient({
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("recruiter");
   const [createdInvite, setCreatedInvite] = useState<{ acceptUrl: string; email: string } | null>(null);
+  const [nowMs] = useState(() => Date.now());
 
   async function saveOrg(event: FormEvent) {
     event.preventDefault();
@@ -347,8 +348,8 @@ export function SettingsClient({
                       <p className="font-medium">{inv.email}</p>
                       <p className="text-xs text-muted-foreground">{roleLabel(inv.role)} · Expires {formatDate(inv.expiresAt)}</p>
                     </div>
-                    <Badge className={statusBadgeClass(inv.acceptedAt ? "approved" : inv.revokedAt ? "cancelled" : new Date(inv.expiresAt).getTime() < Date.now() ? "expired" : "pending")}>
-                      {inv.acceptedAt ? "Accepted" : inv.revokedAt ? "Revoked" : new Date(inv.expiresAt).getTime() < Date.now() ? "Expired" : "Pending"}
+                    <Badge className={statusBadgeClass(inv.acceptedAt ? "approved" : inv.revokedAt ? "cancelled" : new Date(inv.expiresAt).getTime() < nowMs ? "expired" : "pending")}>
+                      {inv.acceptedAt ? "Accepted" : inv.revokedAt ? "Revoked" : new Date(inv.expiresAt).getTime() < nowMs ? "Expired" : "Pending"}
                     </Badge>
                   </div>
                 ))

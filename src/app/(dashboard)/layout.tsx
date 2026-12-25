@@ -10,27 +10,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!session) redirect("/login");
   if (!session.emailVerified) redirect("/login?error=verify");
 
+  let staff;
   try {
-    const staff = await requireStaff();
-    const memberships = await listMembershipsForSession(session);
-    const unreadCount = await countUnreadNotifications(staff).catch(() => 0);
-    return (
-      <AppShell
-        fullName={staff.session.name || staff.email.split("@")[0] || "User"}
-        email={staff.email}
-        role={staff.role}
-        organizationName={staff.organizationName}
-        organizationId={staff.organizationId}
-        memberships={memberships.map((m) => ({
-          organizationId: m.organizationId,
-          organizationName: m.organizationName,
-          role: m.role,
-        }))}
-        unreadCount={unreadCount}
-      >
-        {children}
-      </AppShell>
-    );
+    staff = await requireStaff();
   } catch (err) {
     if (isAppError(err)) {
       if (err.code === "ORGANIZATION_REQUIRED") redirect("/select-org");
@@ -41,4 +23,23 @@ export default async function DashboardLayout({ children }: { children: React.Re
     }
     throw err;
   }
+  const memberships = await listMembershipsForSession(session);
+  const unreadCount = await countUnreadNotifications(staff).catch(() => 0);
+  return (
+    <AppShell
+      fullName={staff.session.name || staff.email.split("@")[0] || "User"}
+      email={staff.email}
+      role={staff.role}
+      organizationName={staff.organizationName}
+      organizationId={staff.organizationId}
+      memberships={memberships.map((m) => ({
+        organizationId: m.organizationId,
+        organizationName: m.organizationName,
+        role: m.role,
+      }))}
+      unreadCount={unreadCount}
+    >
+      {children}
+    </AppShell>
+  );
 }

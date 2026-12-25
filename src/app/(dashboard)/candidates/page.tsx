@@ -3,7 +3,7 @@ import { Plus, Search, Users } from "lucide-react";
 import { Badge, ButtonLink, EmptyState, PageHeader, TableWrap, Td, Th } from "@/components/ui";
 import { requireStaffPage } from "@/server/auth/page-guards";
 import { candidateListQuerySchema, listCandidates } from "@/server/services/candidates-service";
-import { formatDate, scoreBadgeClass } from "@/lib/utils";
+import { scoreBadgeClass } from "@/lib/utils";
 
 export const metadata = { title: "Candidates" };
 

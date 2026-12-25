@@ -8,7 +8,7 @@ import {
   type WorkflowStatus,
 } from "@/db/schema";
 import { errors } from "@/lib/errors";
-import { withOrgTx, type Tx } from "@/server/db";
+import { withOrgTx } from "@/server/db";
 import { recordAudit, AUDIT } from "@/server/services/audit";
 
 export async function createWorkflowRecord(
@@ -217,4 +217,3 @@ function sqlCoalesceStarted() {
   return sql`coalesce(${workflows.startedAt}, now())`;
 }
 
-export type WorkflowTx = Tx;

@@ -290,8 +290,18 @@ export function parseResumeHeuristically(rawText: string): ParsedResumeData {
   const phoneMatch = headerText.match(/(?:\+\d{1,3}[\s-]?)?(?:\(?\d{2,4}\)?[\s-]?){2,4}\d{3,4}/);
   result.phone = phoneMatch?.[0]?.trim() ?? fullText.match(/Phone:\s*([+\d\s()-]{7,20})/i)?.[1]?.trim() ?? null;
 
-  const locationMatch = headerText.match(/Location:\s*(.+)/i);
-  result.location = locationMatch?.[1]?.trim().slice(0, 120) ?? null;
+  const locationMatch = headerText.match(/Location:\s*([^|\n]+)/i);
+  if (locationMatch?.[1]) {
+    result.location = locationMatch[1].trim().slice(0, 120);
+  } else {
+    let found: string | undefined;
+    for (const line of header) {
+      const parts = line.split(/\s*\|\s*/);
+      found = parts.find((p) => /^[A-Za-z][A-Za-z .'-]+,\s*[A-Za-z .'-]+$/.test(p.trim()));
+      if (found) break;
+    }
+    result.location = found ? found.trim().slice(0, 120) : null;
+  }
 
   for (const line of header) {
     const beforeContact = line.split(/\s*(?:\||Email:|Phone:|Location:)/i)[0] ?? line;

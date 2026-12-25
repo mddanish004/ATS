@@ -63,10 +63,10 @@ export function resumeTypeFromFilename(filename: string): ResumeFileType | null 
 
 /** Sniffs magic bytes. PDF and DOCX only; everything else is rejected. */
 export function detectResumeType(bytes: Uint8Array): ResumeFileType | null {
-  if (bytes.length < 8) return null;
+  if (bytes.length < 5) return null;
   const startsWith = (sig: number[]) => sig.every((b, i) => bytes[i] === b);
   if (startsWith([0x25, 0x50, 0x44, 0x46, 0x2d])) return "pdf"; // %PDF-
-  if (startsWith([0x50, 0x4b, 0x03, 0x04])) {
+  if (bytes.length >= 8 && startsWith([0x50, 0x4b, 0x03, 0x04])) {
     const head = Buffer.from(bytes.subarray(0, Math.min(bytes.length, 131072))).toString("latin1");
     if (head.includes("word/") && head.includes("[Content_Types].xml")) return "docx";
   }

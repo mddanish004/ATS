@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -70,10 +70,6 @@ export function AppShell({
   const [signingOut, setSigningOut] = useState(false);
   const nav = ALL_NAV.filter((item) => item.roles.includes(role));
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
   async function signOut() {
     setSigningOut(true);
     try {
@@ -92,7 +88,7 @@ export function AppShell({
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
-        <Link href="/dashboard" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+        <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 text-sm font-semibold tracking-tight">
           <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-primary-foreground">A</span>
           Agentic ATS
         </Link>
@@ -138,6 +134,7 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => setMobileOpen(false)}
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
                 active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"

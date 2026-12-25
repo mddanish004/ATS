@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
-import { apiRequest } from "@/lib/utils";
+import { apiRequest, setActiveOrgCookie } from "@/lib/utils";
 
 export function CreateOrgForm({ defaultName }: { defaultName?: string }) {
   const [loading, setLoading] = useState(false);
@@ -28,7 +28,7 @@ export function CreateOrgForm({ defaultName }: { defaultName?: string }) {
           },
         },
       );
-      document.cookie = `active_org=${encodeURIComponent(data.organization.id)}; path=/; max-age=31536000; SameSite=Lax`;
+      setActiveOrgCookie(data.organization.id);
       window.location.assign("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create organization");
@@ -89,7 +89,7 @@ export function OrgChooser({
   memberships: Array<{ organizationId: string; organizationName: string; role: string }>;
 }) {
   function choose(orgId: string) {
-    document.cookie = `active_org=${encodeURIComponent(orgId)}; path=/; max-age=31536000; SameSite=Lax`;
+    setActiveOrgCookie(orgId);
     window.location.assign("/dashboard");
   }
   return (
@@ -124,7 +124,7 @@ export function AcceptInvite({ token, email }: { token: string; email: string })
         "/api/v1/auth/invitations/accept",
         { method: "POST", body: { token } },
       );
-      document.cookie = `active_org=${encodeURIComponent(data.organization.id)}; path=/; max-age=31536000; SameSite=Lax`;
+      setActiveOrgCookie(data.organization.id);
       window.location.assign("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to accept invitation");

@@ -47,3 +47,6 @@ yarn-error.log*
 # tool caches
 /.swc/
 *.tsbuildinfo
+
+# generated test fixtures
+/tests/fixtures/e2e-resume-*.docx
