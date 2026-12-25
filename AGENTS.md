@@ -36,3 +36,24 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+
+---
+
+## Project Conventions — Agentic ATS
+
+- PRD: `PRD_v1.2_NextJS.md`; plan/decisions/architecture in `docs/`.
+- Node.js 22, Next.js 16 App Router, TypeScript strict, Drizzle ORM + SQL migrations (`migrations/`), Zod validation.
+- Runtime DB connection is `ats_app` with RLS (`DATABASE_URL`); migrations/seed use owner `DATABASE_URL_UNPOOLED` only.
+  Never write to `neon_auth`; never use the DB owner in application runtime code.
+- All tenant data access goes through `withOrgTx` / `withContextTx` helpers in `src/server/db.ts`. Keep LLM/external
+  calls outside database transactions. Never leak raw resume text into workflow step inputs/outputs or logs.
+- Business logic lives in `src/server/services`; route handlers/pages stay thin. Every API mutation checks
+  session + local `is_active` + RBAC + org ownership + `Origin` (via `apiRoute` / `assertSameOrigin`).
+- External/consequential actions require approval (`approval_requests` payload hash + expiry + single-use execution).
+  Agents never reject/advance candidates or send unapproved candidate communication.
+- Providers: `LLMProvider` (Groq/Mock), `EmbeddingProvider` (Cloudflare/Local), `StorageProvider` (R2/Local),
+  `EmailProvider` (Gmail/SMTP/DevSink), `CalendarProvider` (Google/Dev). No hardcoded model names; configure via env.
+- Commands: `npm run dev`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run db:migrate`,
+  `npm run db:setup-langgraph`, `npm run db:seed`, `E2E_BASE_URL=http://localhost:3001 npx playwright test`.
+- Do not commit `.env*` (except `.env.example`), test artifacts, or secrets. Seed only against non-production branches.

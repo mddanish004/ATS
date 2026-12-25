@@ -115,20 +115,20 @@ SMTP. `DATABASE_URL_UNPOOLED` is migration/seed-only.
 
 ## 8. Phased Checklist
 
-- [ ] Phase 0: Next.js 16 scaffold under `src/`, env validation, health endpoint, docs, git setup.
-- [ ] Phase 1: Drizzle schema, migrations, RLS policies + grants, seed (org, 8 users, 5 jobs, 15 candidates,
+- [x] Phase 0: Next.js 16 scaffold under `src/`, env validation, health endpoint, docs, git setup.
+- [x] Phase 1: Drizzle schema, migrations, RLS policies + grants, seed (org, 8 users, 5 jobs, 15 candidates,
       applications across stages, interviews, feedback, messages, workflows, approvals, notifications).
-- [ ] Phase 2: Auth server, proxy, RBAC guards, org creation, invitations, candidate profile, X-Organization-Id.
-- [ ] Phase 3: Jobs, candidates, applications, pipeline transitions, timeline, audit + outbox.
-- [ ] Phase 4: Candidate portal routes, presigned upload flow, PDF/DOCX extraction, parsing workflow.
-- [ ] Phase 5: LLM providers, embeddings (Cloudflare + deterministic fallback), matching engine with weights,
+- [x] Phase 2: Auth server, proxy, RBAC guards, org creation, invitations, candidate profile, X-Organization-Id.
+- [x] Phase 3: Jobs, candidates, applications, pipeline transitions, timeline, audit + outbox.
+- [x] Phase 4: Candidate portal routes, presigned upload flow, PDF/DOCX extraction, parsing workflow.
+- [x] Phase 5: LLM providers, embeddings (Cloudflare + deterministic fallback), matching engine with weights,
       resume/JD/matching/screening agents.
-- [ ] Phase 6: Tool registry + LangGraph Copilot + SSE streaming + execution tracking.
-- [ ] Phase 7: Outbox dispatcher, Vercel Workflows, approvals with hash/expiry/single-use, communication and
+- [x] Phase 6: Tool registry + LangGraph Copilot + SSE streaming + execution tracking.
+- [x] Phase 7: Outbox dispatcher, Vercel Workflows, approvals with hash/expiry/single-use, communication and
       scheduling agents, follow-up cron.
-- [ ] Phase 8: Integrations service + OAuth state, Gmail/SMTP/Calendar providers, analytics + AI insights.
-- [ ] Phase 9: Full dashboard UI + approval center + copilot UI + portal UI.
-- [ ] Phase 10: Vitest, integration/RLS tests, Playwright E2E, README + docs, production config, deploy.
+- [x] Phase 8: Integrations service + OAuth state, Gmail/SMTP/Calendar providers, analytics + AI insights.
+- [x] Phase 9: Full dashboard UI + approval center + copilot UI + portal UI.
+- [x] Phase 10: Vitest, integration/RLS tests, Playwright E2E, README + docs, production config, deploy.
 
 ## 9. Risks & Mitigations
 
@@ -142,3 +142,15 @@ SMTP. `DATABASE_URL_UNPOOLED` is migration/seed-only.
 | AI prompt injection via resume/JD | Treat documents as untrusted content, delimited and explicitly not instructions; Zod schemas; approval gating |
 | Hobby Vercel limits | Documented; dev/demo only; cron tolerant to imprecise timing; all steps < 300 s |
 | PDF parsing of image-only files | Detect empty text, mark `unreadable`, surface to recruiter; no OCR claim |
+
+
+## 10. Completion Status (this environment)
+
+- All phases above were implemented and committed in phases.
+- Verified: `npm run typecheck`, `npm run lint` (0 errors, 5 advisory warnings), `npm test` (9 files, 49 tests),
+  `npm run build`, `npm run db:migrate`, `npm run db:setup-langgraph`, `npm run db:seed` (idempotent rerun),
+  and Playwright Chromium E2E specs (session, tenant isolation, full core journey) against `next start`.
+- Not configured in this environment (external credentials absent): live Groq, Cloudflare R2 + Workers AI,
+  Google OAuth (Gmail/Calendar/Drive), SMTP. Deterministic mock/local providers are active instead; no live
+  provider behavior is claimed.
+- Vercel deployment was not performed from this environment; procedure is in `docs/DEPLOYMENT.md` and README.
